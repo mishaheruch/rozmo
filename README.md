@@ -8,7 +8,7 @@ This page only holds the files. What the app does, how to install it and where y
 
 | Your computer | File | |
 |---|---|---|
-| Mac with Apple silicon, macOS 14 or newer | [Rozmo-0.10.0-apple-silicon.dmg](https://github.com/mishaheruch/rozmo/releases/download/v0.10.0/Rozmo-0.10.0-apple-silicon.dmg) | 27.4 MB |
+| Mac with Apple silicon, macOS 14 or newer | [Rozmo-0.11.1-apple-silicon.dmg](https://github.com/mishaheruch/rozmo/releases/download/v0.11.1/Rozmo-0.11.1-apple-silicon.dmg) | 61.2 MB |
 | Ubuntu 22.04 or newer, Debian 12 or newer, or a relative (64-bit Intel or AMD) | [Rozmo-0.8.0-linux-x64.deb](https://github.com/mishaheruch/rozmo/releases/download/v0.8.0/Rozmo-0.8.0-linux-x64.deb) | 122.5 MB |
 | Windows 11, or 10 from version 2004 (64-bit Intel or AMD) | [Rozmo-0.8.0-windows-x64.exe](https://github.com/mishaheruch/rozmo/releases/download/v0.8.0/Rozmo-0.8.0-windows-x64.exe) | 250 MB |
 
