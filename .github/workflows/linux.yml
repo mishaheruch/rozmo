@@ -1,0 +1,49 @@
+name: linux
+
+# Installs a file of a release on an Ubuntu that has never seen it and goes the first steps in it, before anybody else gets it.
+on:
+  workflow_dispatch:
+    inputs:
+      version: { description: 'Version, for example 0.13.0', required: true, type: string }
+      sha256: { description: 'Checksum of the file for Linux', required: true, type: string }
+
+# A release that is still a draft can only be read with the right to write.
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      VERSION: ${{ inputs.version }}
+      SUM: ${{ inputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'
+          gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" -p "Rozmo-$VERSION-linux-x64.deb" -D build
+          echo "$SUM  build/Rozmo-$VERSION-linux-x64.deb" | sha256sum -c -
+      # Ubuntu 24.04 lets nobody build a fence until the package has asked for it.
+      - run: |
+          cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends "./build/Rozmo-$VERSION-linux-x64.deb" xvfb espeak-ng sox >/dev/null
+          ls -la /etc/apparmor.d/rozmo-bwrap /opt/Rozmo/chrome-sandbox
+      - run: |
+          espeak-ng -v en-us -s 130 -w build/loud.wav "Good morning. Please make a page for my coffee shop with prices."
+          sox build/loud.wav -r 16000 -c 1 -b 16 build/said.wav
+          node --no-warnings check/listener-check.mjs /opt/Rozmo/resources/voice/rozmo-ear /opt/Rozmo/resources/voice build/said.wav page
+      - run: export XDG_RUNTIME_DIR=/run/user/$(id -u); export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus; xvfb-run -a -s "-screen 0 1400x900x24" node --no-warnings check/desktop-check.mjs
+      - run: |
+          curl -fsSL https://claude.ai/install.sh | bash >/dev/null
+          curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh >/dev/null
+          /opt/Rozmo/resources/service/bin/node --no-warnings check/fence-check.mjs /opt/Rozmo/resources/service
+      - run: sudo apt-get remove -y -qq rozmo >/dev/null && test ! -e /opt/Rozmo/rozmo && test ! -e /etc/apparmor.d/rozmo-bwrap
