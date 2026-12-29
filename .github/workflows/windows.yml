@@ -1,0 +1,55 @@
+name: windows
+
+# Installs a file of a release on a Windows that has never seen it and goes the first steps in it, before anybody else gets it.
+on:
+  workflow_dispatch:
+    inputs:
+      version: { description: 'Version, for example 0.13.0', required: true, type: string }
+      sha256: { description: 'Checksum of the file for Windows', required: true, type: string }
+
+# A release that is still a draft can only be read with the right to write.
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ inputs.version }}
+      SUM: ${{ inputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$') { throw "Not a version" }
+          gh release download "v$env:VERSION" -R $env:GITHUB_REPOSITORY -p "Rozmo-$env:VERSION-windows-x64.exe" -D build
+          $file = Get-Item "build\Rozmo-$env:VERSION-windows-x64.exe"
+          if ((Get-FileHash $file -Algorithm SHA256).Hash -ne $env:SUM) { throw "Not the file that was expected" }
+          $done = Start-Process $file /S -Wait -PassThru
+          if ($done.ExitCode -ne 0) { throw "installer: $($done.ExitCode)" }
+          (Get-Item "$env:LOCALAPPDATA\Programs\Rozmo\Rozmo.exe").VersionInfo | Format-List ProductName, FileVersion
+      # Windows says a sentence, and dictation has to hear it.
+      - shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Speech
+          $voice = New-Object System.Speech.Synthesis.SpeechSynthesizer
+          $format = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
+          $voice.SetOutputToWaveFile("$pwd\build\said.wav", $format)
+          $voice.Speak("Good morning. Please make a page for my coffee shop with prices.")
+          $voice.Dispose()
+          $place = "$env:LOCALAPPDATA\Programs\Rozmo\resources\voice"
+          node --no-warnings check/listener-check.mjs "$place\rozmo-ear.exe" $place build/said.wav coffee
+          if ($LASTEXITCODE -ne 0) { throw "Dictation does not hear" }
+      - run: node --no-warnings check/desktop-check.mjs
+      - shell: cmd
+        run: |
+          wsl -d Rozmo --cd ~ --exec sh -c "curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh >/dev/null 2>&1; cat > fence-check.mjs" < check\fence-check.mjs
+          wsl -d Rozmo --cd ~ --exec /opt/rozmo/bin/node --no-warnings fence-check.mjs /opt/rozmo
