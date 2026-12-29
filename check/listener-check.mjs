@@ -13,7 +13,7 @@ child.stdout.on("data", data => {
   const lines = (rest += data).split("\n"); rest = lines.pop();
   for (const line of lines) {
     const said = JSON.parse(line);
-    if (said.ready) { wish("b", Buffer.from("en\n")); for (let at = 0; at < pcm.length; at += 32000) wish("s", pcm.subarray(at, at + 32000)); wish("e"); }
+    if (said.ready) { console.log("ready"); wish("b", Buffer.from("en\n")); for (let at = 0; at < pcm.length; at += 32000) wish("s", pcm.subarray(at, at + 32000)); wish("e"); }
     if (said.trouble) end(1, "trouble");
     if (said.final) end(said.text.toLowerCase().includes(word) ? 0 : 1, "heard:", said.text);
   }

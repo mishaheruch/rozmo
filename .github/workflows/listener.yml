@@ -1,0 +1,49 @@
+name: listener
+
+# Tries builds of the program that listens for dictation on a real Windows, and shows where one of them falls.
+on:
+  workflow_dispatch:
+    inputs:
+      release: { description: 'The release that holds listener-test.zip', required: true, type: string }
+      sha256: { description: 'Checksum of the archive', required: true, type: string }
+
+# A release that is still a draft can only be read with the right to write.
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    env:
+      RELEASE: ${{ inputs.release }}
+      SUM: ${{ inputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download $env:RELEASE -R $env:GITHUB_REPOSITORY -p listener-test.zip -D .
+          if ((Get-FileHash listener-test.zip -Algorithm SHA256).Hash -ne $env:SUM) { throw "Not the archive that was expected" }
+          Expand-Archive listener-test.zip -DestinationPath t
+          $dumps = New-Item -ItemType Directory dumps
+          $key = "HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps"
+          New-Item $key -Force | Out-Null
+          New-ItemProperty $key -Name DumpFolder -Value $dumps.FullName -PropertyType ExpandString -Force | Out-Null
+          New-ItemProperty $key -Name DumpType -Value 1 -PropertyType DWord -Force | Out-Null
+          foreach ($one in Get-ChildItem t\*.exe) {
+            Write-Output "== $($one.Name)"
+            node --no-warnings check/listener-check.mjs $one.FullName t t/en.wav coffee
+            Write-Output "code $LASTEXITCODE"
+          }
+          Start-Sleep 4
+          $cdb = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe"
+          Write-Output "cdb: $(Test-Path $cdb)"
+          foreach ($dump in Get-ChildItem dumps\*.dmp) {
+            Write-Output "== $($dump.Name)"
+            if (Test-Path $cdb) { & $cdb -z $dump.FullName -c ".ecxr; r; u @rip-20 @rip+10; k 30; q" | Select-Object -Last 90 }
+          }
+          exit 0
