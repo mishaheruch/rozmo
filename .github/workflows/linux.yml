@@ -29,18 +29,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           echo "$VERSION" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'
-          gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" -p "Rozmo-$VERSION-linux-x64.deb" -D build
+          gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" -p "Rozmo-$VERSION-linux-x64.deb" -p said.wav -D build
           echo "$SUM  build/Rozmo-$VERSION-linux-x64.deb" | sha256sum -c -
       # Ubuntu 24.04 lets nobody build a fence until the package has asked for it.
       - run: |
           cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns
           sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends "./build/Rozmo-$VERSION-linux-x64.deb" xvfb espeak-ng sox >/dev/null
+          sudo apt-get install -y -qq --no-install-recommends "./build/Rozmo-$VERSION-linux-x64.deb" xvfb >/dev/null
           ls -la /etc/apparmor.d/rozmo-bwrap /opt/Rozmo/chrome-sandbox
-      - run: |
-          espeak-ng -v en-us -s 130 -w build/loud.wav "Good morning. Please make a page for my coffee shop with prices."
-          sox build/loud.wav -r 16000 -c 1 -b 16 build/said.wav
-          node --no-warnings check/listener-check.mjs /opt/Rozmo/resources/voice/rozmo-ear /opt/Rozmo/resources/voice build/said.wav page
+      # A sentence that lies beside the draft for as long as the check needs it: "… a page for my coffee shop …"
+      - run: node --no-warnings check/listener-check.mjs /opt/Rozmo/resources/voice/rozmo-ear /opt/Rozmo/resources/voice build/said.wav coffee
       - run: export XDG_RUNTIME_DIR=/run/user/$(id -u); export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus; xvfb-run -a -s "-screen 0 1400x900x24" node --no-warnings check/desktop-check.mjs
       - run: |
           curl -fsSL https://claude.ai/install.sh | bash >/dev/null
