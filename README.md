@@ -8,9 +8,9 @@ This page only holds the files. What the app does, how to install it and where y
 
 | Your computer | File | |
 |---|---|---|
-| Mac with Apple silicon, macOS 14 or newer | [Rozmo-0.13.0-apple-silicon.dmg](https://github.com/mishaheruch/rozmo/releases/download/v0.13.0/Rozmo-0.13.0-apple-silicon.dmg) | 61.2 MB |
-| Ubuntu 22.04 or newer, Debian 12 or newer, or a relative (64-bit Intel or AMD) | [Rozmo-0.13.0-linux-x64.deb](https://github.com/mishaheruch/rozmo/releases/download/v0.13.0/Rozmo-0.13.0-linux-x64.deb) | 158.2 MB |
-| Windows 11, or 10 from version 2004 (64-bit Intel or AMD) | [Rozmo-0.13.0-windows-x64.exe](https://github.com/mishaheruch/rozmo/releases/download/v0.13.0/Rozmo-0.13.0-windows-x64.exe) | 286.1 MB |
+| Mac with Apple silicon, macOS 14 or newer | [Rozmo-0.16.0-apple-silicon.dmg](https://github.com/mishaheruch/rozmo/releases/download/v0.16.0/Rozmo-0.16.0-apple-silicon.dmg) | 61.3 MB |
+| Ubuntu 22.04 or newer, Debian 12 or newer, or a relative (64-bit Intel or AMD) | [Rozmo-0.16.0-linux-x64.deb](https://github.com/mishaheruch/rozmo/releases/download/v0.16.0/Rozmo-0.16.0-linux-x64.deb) | 158.2 MB |
+| Windows 11, or 10 from version 2004 (64-bit Intel or AMD) | [Rozmo-0.16.0-windows-x64.exe](https://github.com/mishaheruch/rozmo/releases/download/v0.16.0/Rozmo-0.16.0-windows-x64.exe) | 286.1 MB |
 
 Those for Linux and Windows are trial versions: tested by machines on clean computers, not yet by many people. Gemini works only on a Mac
 for now. The file for Windows is not signed, so Windows warns before it opens it.
@@ -35,5 +35,5 @@ Rozmo is free to use. Its source code is not published here. It comes without a 
 
 ---
 
-Not affiliated with Anthropic, OpenAI, Google, Apple, Microsoft or Debian. Claude, ChatGPT, Codex, Gemini, Mac, Windows and Linux
+Not affiliated with Anthropic, OpenAI, Google, DeepSeek, Apple, Microsoft or Debian. Claude, ChatGPT, Codex, Gemini, DeepSeek, Mac, Windows and Linux
 are trademarks of their owners.
